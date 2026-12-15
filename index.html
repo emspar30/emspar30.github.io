@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EMJAY — Senior Creative Director & Graphic Designer | Portfolio</title>
+  <meta name="description" content="Personal portfolio of Emjay — Creative Director & Graphic Designer specializing in high-impact visual identities, editorial design systems, and digital art direction.">
+  <meta name="keywords" content="Graphic Designer, Creative Director, Visual Identity, Editorial Design, Bento Portfolio, 3D Portfolio, Three.js">
+
+  <!-- OpenGraph -->
+  <meta property="og:title" content="EMJAY — Creative Director & Graphic Designer">
+  <meta property="og:description" content="Immersive graphic design portfolio featuring interactive bento architecture and 3D spiral helix gallery.">
+  <meta property="og:type" content="website">
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/collections.css">
+
+  <!-- Three.js (Hardware Accelerated WebGL) -->
+  <script src="js/three.min.js"></script>
+</head>
+<body>
+
+  <!-- High-End Luxury Studio Loading Screen -->
+  <div id="site-loader" class="site-loader" aria-hidden="true">
+    <div class="loader-inner">
+      <div class="loader-logo-row">
+        <span class="loader-brand">EMJAY</span>
+        <span class="loader-brand-dot"></span>
+      </div>
+      <p class="loader-tagline">CREATIVE DIRECTOR &amp; VISUAL DESIGNER</p>
+      <div class="loader-track">
+        <div class="loader-bar" id="loader-progress-bar"></div>
+      </div>
+      <div class="loader-meta">
+        <span class="loader-status-text">INITIALIZING ARTIFACTS</span>
+        <span class="loader-pct" id="loader-pct">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Magnetic Cursor -->
+  <div class="cursor-dot"></div>
+  <div class="cursor-follower">
+    <span class="cursor-text"></span>
+  </div>
+
+  <!-- Ambient Backdrop Glows & Film Noise -->
+  <div class="bg-ambient">
+    <div class="ambient-glow-1"></div>
+    <div class="ambient-glow-2"></div>
+  </div>
+  <div class="noise-overlay"></div>
+
+  <!-- Global Header Navigation (Clean Canva-Matched Layout) -->
+  <header class="site-header">
+    <div class="brand-wrapper">
+      <a href="#bento-view" class="brand-logo" data-cursor="EMJAY">
+        <span>EMJAY</span>
+        <span class="brand-dot"></span>
+      </a>
+    </div>
+
+    <!-- Center Navigation Pill -->
+    <nav class="header-nav-pill" aria-label="Portfolio Navigation">
+      <div class="nav-links-group">
+        <button class="nav-pill-btn active" data-nav="intro" data-cursor="INTRO">Intro</button>
+        <button class="nav-pill-btn" data-nav="work" data-cursor="3D WORK">Work</button>
+        <button class="nav-pill-btn" data-nav="about" data-cursor="ABOUT">About</button>
+      </div>
+    </nav>
+
+    <!-- Header Right Action: Let's Talk -->
+    <div class="header-actions">
+      <button class="btn-talk btn-email-copy" data-cursor="LET'S TALK">
+        <span>Let’s Talk</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- App Views Wrapper -->
+  <main class="app-view">
+
+    <!-- ======================================================================
+         VIEW 1: BENTO DASHBOARD EXPERIENCE (Canva Layout Architecture)
+         ====================================================================== -->
+    <section id="bento-view">
+      <div class="bento-grid">
+
+        <!-- ==================================================================
+             ROW 1: INFO ABOUT ME + FEATURED GRAPHICS WORK
+             ================================================================== -->
+
+        <!-- TOP LEFT COLUMN: INFO ABOUT ME + PROFILE & STATS (Cols 1-6) -->
+        <div class="tile-top-left-group">
+
+          <!-- CARD 1: INFO ABOUT ME -->
+          <article class="bento-card tile-info reveal-on-scroll" id="about-card">
+            <div class="card-specular"></div>
+            
+            <div class="info-top-content">
+              <h1 class="info-hero-name">EMJAY</h1>
+              <p class="info-hero-role">Creative Director &amp; Visual Designer</p>
+              <p class="info-hero-bio">
+                Crafting unconventional brand worlds, editorial publication systems, and high-velocity visual artifacts for visionary founders and lifestyle brands.
+              </p>
+            </div>
+
+            <div class="info-footer">
+              <div class="location-badge">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+                <span>ASIA BASED · SERVING GLOBALLY</span>
+              </div>
+              <a href="mailto:emspar30@gmail.com" class="hire-link" data-cursor="START PROJECT">
+                <span>Contact</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <!-- CARD 3: PROFILE PHOTO + 4 STAT CARDS -->
+          <div class="tile-profile-stats reveal-on-scroll">
+            <div class="profile-photo-card bento-card" data-cursor="EMJAY">
+              <div class="card-specular"></div>
+              <img src="assets/my-profile.png" alt="Emjay Creative Director" class="profile-avatar-img">
+            </div>
+
+            <div class="stats-grid-2x2">
+              <!-- Stat 1 -->
+              <div class="stat-card bento-card reveal-on-scroll" data-cursor="EXPERIENCE">
+                <div class="card-specular"></div>
+                <span class="stat-number">5+</span>
+                <span class="stat-label">Graphics<br>experience</span>
+              </div>
+
+              <!-- Stat 2 -->
+              <div class="stat-card bento-card reveal-on-scroll" data-cursor="EXPERIENCE">
+                <div class="card-specular"></div>
+                <span class="stat-number">2+</span>
+                <span class="stat-label">Video Editing<br>experience</span>
+              </div>
+
+              <!-- Stat 3 -->
+              <div class="stat-card bento-card reveal-on-scroll" data-cursor="EXPERIENCE">
+                <div class="card-specular"></div>
+                <span class="stat-number">3+</span>
+                <span class="stat-label">Web Design<br>Experience</span>
+              </div>
+
+              <!-- Stat 4 -->
+              <div class="stat-card bento-card reveal-on-scroll" data-cursor="EXPERIENCE">
+                <div class="card-specular"></div>
+                <span class="stat-number">1+</span>
+                <span class="stat-label">Mobile Dev<br>Experience</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- CARD 2: FEATURED GRAPHICS WORK (Cols 7-12) - SQUARE CANVAS! -->
+        <article class="bento-card tile-featured-deck reveal-on-scroll" data-cursor="HOVER FOR PREVIEW">
+          <div class="trail-canvas-area"></div>
+
+          <div class="featured-top-overlay">
+            <div class="featured-badge-group">
+              <span class="bento-card-tag">FEATURED SELECTION</span>
+              <h2 class="featured-main-title">Selected Works</h2>
+            </div>
+
+            <div class="interactive-hint-pill">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>[ Move cursor to interact ]</span>
+            </div>
+          </div>
+
+          <div class="featured-bottom-overlay">
+            <div class="work-count-badge">
+              <span>44 CAROUSELS · 7 GUIDES · 33 EMAILS</span>
+            </div>
+            <button class="btn-open-spiral btn-explore-more btn-explore-works" data-cursor="ENTER 3D SPIRAL">
+              <span>explore works</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="7 7 17 7 17 17"></polyline>
+              </svg>
+            </button>
+          </div>
+        </article>
+
+        <!-- CARD 4: VIDEO WORK (Row 3 Left, cols 1-6, 16:9 Aspect Ratio) -->
+        <article class="bento-card tile-video reveal-on-scroll">
+          <div class="card-specular"></div>
+          <div class="card-head-simple video-card-header">
+            <div class="video-head-left">
+              <h3 class="card-title-sm">Video Work</h3>
+            </div>
+          </div>
+          <div class="video-player-frame">
+            <iframe 
+              src="https://www.youtube-nocookie.com/embed/CeItO4-ARfk?autoplay=1&mute=1&loop=1&playlist=CeItO4-ARfk&rel=0&modestbranding=1&playsinline=1" 
+              title="Emjay Video Work" 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+              allowfullscreen>
+            </iframe>
+          </div>
+        </article>
+
+        <!-- RIGHT BOTTOM COLUMN (Row 3 Right, cols 7-12) -->
+        <div class="tile-bottom-right-group">
+
+          <!-- SWIPEABLE / DRAGGABLE TECH STACK (12 Tools) -->
+          <article class="bento-card tile-my-stack reveal-on-scroll">
+            <div class="card-specular"></div>
+            <div class="stack-card-header">
+              <div class="stack-header-left">
+                <h3 class="card-title-sm stack-header-title">Tech Stack</h3>
+                <span class="stack-badge-count">12 Tools &amp; Technologies</span>
+              </div>
+              <div class="stack-drag-hint">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8L22 12L18 16M6 8L2 12L6 16"/>
+                </svg>
+                <span>Drag to explore</span>
+              </div>
+            </div>
+
+            <div class="stack-swipe-viewport" id="stack-swipe-viewport">
+              <div class="stack-swipe-track" id="stack-swipe-track">
+                <!-- 1: Figma (official logo) -->
+                <div class="stack-app-box" data-cursor="FIGMA" title="Figma">
+                  <img class="stack-logo" src="assets/icons/figma.svg" alt="" width="22" height="22" draggable="false">
+                  <span class="stack-box-name">Figma</span>
+                </div>
+                <!-- 2: Photoshop (official logo) -->
+                <div class="stack-app-box" data-cursor="PHOTOSHOP" title="Photoshop">
+                  <img class="stack-logo" src="assets/icons/photoshop.svg" alt="" width="22" height="22" draggable="false">
+                  <span class="stack-box-name">Photoshop</span>
+                </div>
+                <!-- 3: Canva (official logo) -->
+                <div class="stack-app-box" data-cursor="CANVA" title="Canva">
+                  <img class="stack-logo" src="assets/icons/canva.svg" alt="" width="22" height="22" draggable="false">
+                  <span class="stack-box-name">Canva</span>
+                </div>
+                <!-- 4: CapCut (official logo) -->
+                <div class="stack-app-box" data-cursor="CAPCUT" title="CapCut">
+                  <img class="stack-logo logo-mono" src="assets/icons/capcut.svg" alt="" width="22" height="22" draggable="false">
+                  <span class="stack-box-name">CapCut</span>
+                </div>
+                <!-- 5: Framer (official logo) -->
+                <div class="stack-app-box" data-cursor="FRAMER" title="Framer">
+                  <img class="stack-logo logo-mono" src="assets/icons/framer.svg" alt="" width="22" height="22" draggable="false">
+                  <span class="stack-box-name">Framer</span>
+                </div>
+                <!-- 6: Illustrator (official logo) -->
+                <div class="stack-app-box" data-cursor="ILLUSTRATOR" title="Illustrator">
+                  <img class="stack-logo" src="assets/icons/illustrator.svg" alt="" width="22" height="22" draggable="false">
+                  <span class="stack-box-name">Illustrator</span>
+                </div>
+                <!-- 7: React (official logo) -->
+                <div class="stack-app-box" data-cursor="REACT" title="React">
+                  <img class="stack-logo" src="assets/icons/react.svg" alt="" width="22" height="22" draggable="false">
+                  <span class="stack-box-name">React</span>
+                </div>
+                <!-- 8: JavaScript (official logo) -->
+                <div class="stack-app-box" data-cursor="JAVASCRIPT" title="JavaScript">
+                  <img class="stack-logo" src="assets/icons/javascript.svg" alt="" width="22" height="22" draggable="false">
+                  <span class="stack-box-name">JavaScript</span>
+                </div>
+                <!-- 9: TypeScript (official logo) -->
+                <div class="stack-app-box" data-cursor="TYPESCRIPT" title="TypeScript">
+                  <img class="stack-logo" src="assets/icons/typescript.svg" alt="" width="22" height="22" draggable="false">
+                  <span class="stack-box-name">TypeScript</span>
+                </div>
+                <!-- 10: C Lang (official logo) -->
+                <div class="stack-app-box" data-cursor="C PROGRAMMING" title="C">
+                  <img class="stack-logo" src="assets/icons/c.svg" alt="" width="22" height="22" draggable="false">
+                  <span class="stack-box-name">C Lang</span>
+                </div>
+                <!-- 11: Python (official logo) -->
+                <div class="stack-app-box" data-cursor="PYTHON" title="Python">
+                  <img class="stack-logo" src="assets/icons/python.svg" alt="" width="22" height="22" draggable="false">
+                  <span class="stack-box-name">Python</span>
+                </div>
+                <!-- 12: Tailwind (official logo) -->
+                <div class="stack-app-box" data-cursor="TAILWIND" title="Tailwind CSS">
+                  <img class="stack-logo" src="assets/icons/tailwind.svg" alt="" width="22" height="22" draggable="false">
+                  <span class="stack-box-name">Tailwind</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- BOTTOM SUB-ROW: CTA + EXPERTISE + SOCIALS -->
+          <div class="cta-expertise-row">
+            
+            <!-- HIGH-CONVERTING CTA CARD -->
+            <article class="bento-card tile-cta reveal-on-scroll">
+              <div class="card-specular"></div>
+              <div class="cta-top-tag">
+                <span class="status-pulse-dot"></span>
+                <span>OPEN FOR CLIENTS</span>
+              </div>
+              <div class="cta-center-wrap">
+                <h3 class="cta-bold-title">Let’s build something bold.</h3>
+                <p class="cta-desc">Avail design systems, video editing, or brand direction.</p>
+              </div>
+              <div class="cta-bottom-bar">
+                <a href="mailto:emspar30@gmail.com?subject=Project%20Inquiry%20-%20Creative%20Collaboration" class="btn-talk btn-avail" data-cursor="HIRE EMJAY">
+                  <span>Avail / Hire</span>
+                </a>
+                <a href="resume/CREATIVE%20X%20ATS%20FRIENDLY%20RESUME.pdf" target="_blank" download="CREATIVE X ATS FRIENDLY RESUME.pdf" class="btn-talk btn-resume" data-cursor="DOWNLOAD RESUME">
+                  <span>Resume (PDF)</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                </a>
+              </div>
+            </article>
+
+            <!-- EXPERTISE & SOCIAL/THEME BAR -->
+            <div class="expertise-social-col">
+              <!-- CARD: EXPERTISE -->
+              <article class="bento-card tile-expertise reveal-on-scroll">
+                <div class="card-specular"></div>
+                <div class="card-head-simple">
+                  <h3 class="card-title-sm">Expertise</h3>
+                </div>
+                <div class="expertise-pills-wrap">
+                  <span class="expertise-pill">Brand Identity</span>
+                  <span class="expertise-pill">Visual Direction</span>
+                  <span class="expertise-pill">Editorial Systems</span>
+                  <span class="expertise-pill">Digital &amp; Web</span>
+                  <span class="expertise-pill">Video &amp; Motion</span>
+                  <span class="expertise-pill">UI/UX Strategy</span>
+                </div>
+              </article>
+
+              <!-- BOTTOM ROW: 5 SOCIAL SQUIRCLES + THEME SLIDER SWITCH -->
+              <div class="social-theme-bar">
+                <!-- 1: Facebook -->
+                <a href="https://facebook.com" target="_blank" rel="noopener" class="social-sq-btn" data-cursor="FACEBOOK" aria-label="Facebook">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                  </svg>
+                </a>
+
+                <!-- 2: Instagram -->
+                <a href="https://instagram.com" target="_blank" rel="noopener" class="social-sq-btn" data-cursor="INSTAGRAM" aria-label="Instagram">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                  </svg>
+                </a>
+
+                <!-- 3: LinkedIn -->
+                <a href="https://linkedin.com/in/emjay-paran" target="_blank" rel="noopener" class="social-sq-btn" data-cursor="LINKEDIN" aria-label="LinkedIn">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
+                    <rect x="2" y="9" width="4" height="12"/>
+                    <circle cx="4" cy="4" r="2"/>
+                  </svg>
+                </a>
+
+                <!-- 4: Upwork -->
+                <a href="https://upwork.com" target="_blank" rel="noopener" class="social-sq-btn" data-cursor="UPWORK" aria-label="Upwork">
+                  <span class="upwork-text">up</span>
+                </a>
+
+                <!-- 5: Dribbble -->
+                <a href="https://dribbble.com" target="_blank" rel="noopener" class="social-sq-btn" data-cursor="DRIBBBLE" aria-label="Dribbble">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M19.13 5.09C15.22 9.14 10 10.44 2.25 10.94"/>
+                    <path d="M21.75 12.84c-6.62-1.41-12.14 1-16.38 6.32"/>
+                    <path d="M8.56 2.75c4.37 6 6 9.42 8 17.72"/>
+                  </svg>
+                </a>
+
+                <!-- 6: Theme Slider Switch -->
+                <button class="theme-slider-switch social-theme-switch" data-cursor="THEME MODE" aria-label="Toggle theme mode">
+                  <span class="slider-track">
+                    <span class="slider-thumb">
+                      <!-- Sun Icon (Light Mode) -->
+                      <svg class="theme-svg sun-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                      </svg>
+                      <!-- Moon Icon (Dark Mode) -->
+                      <svg class="theme-svg moon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                      </svg>
+                    </span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: 3D SPIRAL HELIX GALLERY ("Gallery Play" Style)
+         ====================================================================== -->
+    <section id="spiral-view">
+      <!-- Dynamic Thermal Heatmap Aura Background -->
+      <canvas id="aura-bg-canvas"></canvas>
+
+      <!-- Three.js 3D WebGL Canvas Container -->
+      <div id="webgl-canvas-container"></div>
+
+      <!-- Editorial Top & Bottom Blur Vignettes (Smooth Depth of Field) -->
+      <div class="spiral-top-blur-vignette" aria-hidden="true"></div>
+      <div class="spiral-bottom-blur-vignette" aria-hidden="true"></div>
+
+      <!-- Large Editorial Typography Background (Referencing image 2: "THAN WORDS.") -->
+      <div class="spiral-back-type">
+        <div class="spiral-title-eyebrow">VISUAL ARTIFACTS ARCHIVE</div>
+        <div class="spiral-title-main">THAN WORDS.</div>
+      </div>
+
+      <!-- Spiral Top HUD -->
+      <div class="spiral-hud-top">
+        <div class="spiral-hud-left">
+          <div class="spiral-counter-badge">
+            <span>ARCHIVE // 44 WORKS</span>
+          </div>
+
+          <!-- View Mode Toggle: 3D Spiral Helix vs 3D Interactive Grid vs Fast Spin Intro -->
+          <div class="spiral-view-mode-selector" role="group" aria-label="Gallery Display Mode">
+            <button class="view-mode-btn active" data-mode="spiral" data-cursor="SPIRAL VIEW" title="3D Spiral Helix">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+              </svg>
+              <span>Spiral</span>
+            </button>
+            <button class="view-mode-btn" data-mode="grid" data-cursor="GRID VIEW" title="3D Interactive Grid">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+              <span>Grid</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="spiral-category-filters">
+          <button class="cat-filter-btn active" data-cat="all" data-cursor="FILTER">All Works</button>
+          <button class="cat-filter-btn" data-cat="value" data-cursor="FILTER">Value</button>
+          <button class="cat-filter-btn" data-cat="launch" data-cursor="FILTER">Launch</button>
+          <button class="cat-filter-btn" data-cat="recipe" data-cursor="FILTER">Recipes</button>
+          <button class="cat-filter-btn" data-cat="story" data-cursor="FILTER">Brand &amp; Story</button>
+          <button class="cat-filter-btn" data-cat="trend" data-cursor="FILTER">Polar &amp; Trend</button>
+        </div>
+      </div>
+
+      <!-- Spiral Bottom HUD Controls -->
+      <div class="spiral-bottom-hud">
+        <div class="spiral-interaction-pill">
+          <svg class="spin-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+          </svg>
+          <span class="interaction-hint-text">[ Drag to rotate · Scroll to travel · Smooth ambient drift ]</span>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           WORK COLLECTION LAYERS (added): Lead magnets + Email campaigns
+           IG carousels keep using the 3D spiral / grid above.
+           ==================================================================== -->
+
+      <!-- Lead Magnets: 3D pile of books -> book opens -> paper page-turner -->
+      <section class="collection-layer" id="books-view" aria-label="Lead magnets" aria-hidden="true">
+        <div class="lm-layout">
+          <aside class="lm-intro">
+            <span class="collection-eyebrow" data-books-eyebrow>Lead magnets · 7 guides</span>
+            <h2 class="collection-title">Guides on the desk.</h2>
+            <p class="collection-sub">Downloadable guides I design every month for Fit Creative Co. Pick one from the pile to open it, then drag a page to turn it.</p>
+            <ol class="lm-list" data-books-list></ol>
+          </aside>
+
+          <div class="lm-pile-wrap" data-pile-wrap>
+            <div class="lm-pile-stage" data-pile-stage>
+              <div class="lm-stack" data-stack>
+                <div class="lm-shadow"></div>
+              </div>
+            </div>
+            <span class="lm-pile-hint">[ Hover a book · Click to open ]</span>
+          </div>
+
+          <figure class="lm-preview" data-preview>
+            <div class="lm-preview-cover"><img alt="" data-preview-img></div>
+            <figcaption>
+              <span class="lm-preview-month" data-preview-month></span>
+              <strong class="lm-preview-title" data-preview-title></strong>
+              <span class="lm-preview-meta" data-preview-meta></span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Email Campaigns: hanging poster gallery -> email opens in paper inspector -->
+      <section class="collection-layer" id="posters-view" aria-label="Email campaigns" aria-hidden="true">
+        <header class="pw-head">
+          <div>
+            <span class="collection-eyebrow" data-emails-eyebrow>Email campaigns · 33 emails</span>
+            <h2 class="collection-title">The email gallery.</h2>
+            <p class="collection-sub">Monthly newsletters for Fit Creative Co. Drag or scroll along the wall, then click an email to read it.</p>
+          </div>
+          <nav class="pw-months" aria-label="Jump to month" data-months></nav>
+        </header>
+        <div class="pw-viewport" data-wall>
+          <div class="pw-track" data-track></div>
+        </div>
+        <div class="pw-progress" aria-hidden="true"><span data-progress></span></div>
+      </section>
+
+      <!-- Collection switcher (bottom dock) -->
+      <nav class="collection-dock" aria-label="Work type">
+        <button class="dock-btn active" data-collection="carousels" data-cursor="IG CAROUSELS" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          <span>IG Carousels</span><span class="dock-count" data-count="carousels">44</span>
+        </button>
+        <button class="dock-btn" data-collection="books" data-cursor="LEAD MAGNETS" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+          <span>Lead Magnets</span><span class="dock-count" data-count="books">7</span>
+        </button>
+        <button class="dock-btn" data-collection="posters" data-cursor="EMAILS" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          <span>Emails</span><span class="dock-count" data-count="posters">33</span>
+        </button>
+      </nav>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       INTERACTIVE 3D PAPER INSPECTOR (Pure Physical Tactile WebGL Sheet)
+       Zero UI clutter: Hover to warp/morph paper, long-press & swipe to turn page, click outside to exit
+       ====================================================================== -->
+  <div class="modal-overlay" id="paper-inspector-modal" aria-hidden="true" role="dialog">
+    <div id="paper-inspector-canvas-wrap" class="paper-inspector-canvas-wrap">
+      <canvas id="paper-inspector-canvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Reader stage (added): book-opening / poster-zoom animation that hands off to the paper inspector -->
+  <div class="reader-stage" id="reader-stage" aria-hidden="true">
+    <div class="reader-backdrop"></div>
+    <div class="reader-hero">
+      <div class="rh-book">
+        <div class="rh-page"><img alt=""><span class="rh-page-shade"></span></div>
+        <div class="rh-edges"></div>
+        <div class="rh-cover">
+          <div class="rh-cover-front"><img alt=""></div>
+          <div class="rh-cover-back"><span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email reader (added): one long, connected email on a scrollable paper sheet -->
+  <div class="email-reader" id="email-reader" aria-hidden="true">
+    <div class="er-backdrop" data-er-backdrop></div>
+    <div class="er-scroll" data-er-scroll tabindex="-1">
+      <article class="er-sheet" data-er-sheet>
+        <img alt="" data-er-img draggable="false">
+        <span class="er-sheen"></span>
+      </article>
+    </div>
+  </div>
+
+  <!-- Reader HUD (added): title, page counter and controls while a book or email is open -->
+  <div class="reader-hud" id="reader-hud" aria-hidden="true">
+    <div class="reader-hud-top">
+      <div class="reader-hud-title">
+        <span class="reader-hud-meta" data-hud-meta></span>
+        <strong class="reader-hud-name" data-hud-name></strong>
+      </div>
+      <button class="reader-hud-btn reader-hud-close" data-hud-close data-cursor="CLOSE">
+        <span>Close</span>
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="reader-hud-bottom">
+      <button class="reader-hud-btn reader-hud-arrow" data-hud-prev aria-label="Previous page" data-cursor="PREVIOUS">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <span class="reader-hud-count" data-hud-count>Page 1 / 1</span>
+      <button class="reader-hud-btn reader-hud-arrow" data-hud-next aria-label="Next page" data-cursor="NEXT">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+    <div class="reader-hud-progress"><span data-hud-progress></span></div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container">
+    <div class="toast-message">
+      <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span class="toast-label">Notification</span>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/cursor.js"></script>
+  <script src="js/bento-trail.js"></script>
+  <script src="js/spiral-gallery.js"></script>
+  <script src="js/paper-inspector.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/collections-data.js"></script>
+  <script src="js/collections.js"></script>
+</body>
+</html>

@@ -1,0 +1,1432 @@
+/* ==========================================================================
+   WORK COLLECTIONS
+   - Collection dock (IG Carousels / Lead Magnets / Emails) inside the Work view
+   - Lead magnets: 3D pile of books + book-opening reader
+   - Email campaigns: hanging poster gallery
+   - Reader stage + HUD that hand off to the WebGL paper inspector
+   Loaded after style.css; reuses its design tokens.
+   ========================================================================== */
+
+:root {
+  --lm-desk-glow: radial-gradient(ellipse 60% 55% at 58% 58%, rgba(166, 140, 104, 0.16), transparent 70%);
+  --pw-wall: linear-gradient(180deg, #f3f1ec 0%, #eeebe4 62%, #e7e3da 100%);
+  --pw-spot: rgba(255, 246, 222, 0.85);
+  --pw-frame-shadow: 0 2px 4px rgba(0, 0, 0, 0.06), 0 26px 46px -14px rgba(40, 30, 10, 0.32);
+  --pw-placard-bg: #fbfaf7;
+  --reader-dim: rgba(8, 8, 12, 0.88);
+}
+
+[data-theme="dark"] {
+  --lm-desk-glow: radial-gradient(ellipse 60% 55% at 58% 58%, rgba(255, 214, 160, 0.07), transparent 70%);
+  --pw-wall: linear-gradient(180deg, #0c0c10 0%, #111116 62%, #14141a 100%);
+  --pw-spot: rgba(255, 236, 200, 0.22);
+  --pw-frame-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 30px 50px -14px rgba(0, 0, 0, 0.85);
+  --pw-placard-bg: #17171d;
+  --reader-dim: rgba(5, 5, 8, 0.92);
+}
+
+/* --------------------------------------------------------------------------
+   Collection layers (sit above the spiral canvas inside #spiral-view)
+   -------------------------------------------------------------------------- */
+.collection-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.55s var(--ease-out-expo), visibility 0s linear 0.55s;
+  overflow: hidden;
+}
+
+.collection-layer.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.55s var(--ease-out-expo), visibility 0s;
+}
+
+/* Hide the carousel-only HUD while another collection is showing */
+#spiral-view .spiral-hud-top,
+#spiral-view .spiral-bottom-hud,
+#spiral-view .spiral-back-type {
+  transition: opacity 0.4s var(--ease-out-expo);
+}
+
+#spiral-view:not([data-collection="carousels"]) .spiral-hud-top,
+#spiral-view:not([data-collection="carousels"]) .spiral-bottom-hud,
+#spiral-view:not([data-collection="carousels"]) .spiral-back-type {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#spiral-view:not([data-collection="carousels"]) .spiral-hud-top > * {
+  pointer-events: none;
+}
+
+/* Make room for the dock under the spiral drag hint */
+#spiral-view .spiral-bottom-hud {
+  bottom: 88px;
+}
+
+.collection-eyebrow {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.collection-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.9rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.collection-sub {
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 38ch;
+}
+
+/* --------------------------------------------------------------------------
+   Collection dock
+   -------------------------------------------------------------------------- */
+.collection-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"] .collection-dock {
+  background: rgba(14, 14, 20, 0.88);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+}
+
+.dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.dock-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface-hover);
+}
+
+.dock-btn.active {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+
+[data-theme="dark"] .dock-btn.active {
+  background: #ffffff;
+  color: #0a0a0f;
+}
+
+.dock-btn:active {
+  transform: scale(0.96);
+}
+
+.dock-count {
+  font-size: 0.62rem;
+  font-weight: 700;
+  min-width: 20px;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--border-subtle);
+  color: inherit;
+  text-align: center;
+}
+
+.dock-btn.active .dock-count {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+[data-theme="dark"] .dock-btn.active .dock-count {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   LEAD MAGNETS — pile of books
+   -------------------------------------------------------------------------- */
+#books-view {
+  background: var(--lm-desk-glow), var(--bg-primary);
+}
+
+[data-theme="dark"] #books-view {
+  background: var(--lm-desk-glow), #070709;
+}
+
+.lm-layout {
+  position: absolute;
+  inset: 100px 44px 96px;
+  display: grid;
+  grid-template-columns: minmax(250px, 330px) minmax(0, 1fr) minmax(200px, 250px);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.lm-intro {
+  align-self: center;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.lm-intro::-webkit-scrollbar {
+  display: none;
+}
+
+.lm-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 22px;
+}
+
+.lm-list-btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 8px 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.lm-list-btn.is-hover,
+.lm-list-btn:focus-visible {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+  transform: translateX(4px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+}
+
+.lm-swatch {
+  width: 8px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.lm-list-month {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.lm-list-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lm-list-pages {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+
+.lm-pile-wrap {
+  position: relative;
+  align-self: stretch;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lm-pile-stage {
+  position: relative;
+  width: 560px;
+  height: 560px;
+  flex: 0 0 auto;
+  perspective: 1500px;
+  perspective-origin: 50% 18%;
+  transform: scale(var(--pile-scale, 1));
+}
+
+.lm-stack {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  width: 260px;
+  height: 336px;
+  margin: -168px 0 0 -130px;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(56deg + var(--px, 0deg))) rotateZ(calc(-14deg + var(--pz, 0deg)));
+  transition: transform 0.9s var(--ease-out-expo);
+}
+
+.lm-shadow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 470px;
+  height: 380px;
+  margin: -190px 0 0 -235px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(30, 20, 5, 0.3), rgba(30, 20, 5, 0.12) 55%, transparent);
+  transform: translateZ(-2px);
+  pointer-events: none;
+}
+
+[data-theme="dark"] .lm-shadow {
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.3) 55%, transparent);
+}
+
+/* One book = a 3D box. Top face = cover (z = 0); the box hangs down by --t. */
+.lm-book {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  transform:
+    translate3d(var(--jx), var(--jy), calc(var(--z) + var(--drop, 0px)))
+    rotateZ(var(--rz))
+    translateX(var(--pull, 0px))
+    translateZ(var(--lift, 0px));
+  transition: transform 0.55s var(--ease-out-expo);
+}
+
+.lm-stack:not(.is-ready) .lm-book {
+  --drop: 620px;
+  visibility: hidden;
+}
+
+.lm-stack.is-entering .lm-book {
+  transition: transform 1s cubic-bezier(0.2, 0.9, 0.25, 1.04), visibility 0s;
+  transition-delay: calc(var(--i) * 85ms);
+}
+
+.lm-stack.is-reset .lm-book {
+  transition: none !important;
+}
+
+.lm-book.is-hover {
+  --pull: -38px;
+}
+
+.lm-book.is-pulled {
+  --pull: -210px;
+  --lift: 26px;
+  transition-duration: 0.42s;
+}
+
+.lm-book.is-away {
+  visibility: hidden;
+}
+
+.lm-face {
+  position: absolute;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.lm-top {
+  inset: 0;
+  background-color: var(--c);
+  background-size: cover;
+  background-position: center;
+  border-radius: 2px 5px 5px 2px;
+  box-shadow: inset 7px 0 10px -6px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  transform: translateZ(0.5px);
+}
+
+.lm-bottom {
+  inset: 0;
+  background: var(--c);
+  transform: translateZ(calc(var(--t) * -1)) rotateY(180deg);
+}
+
+/* Spine on the cover's left edge, facing the viewer */
+.lm-spine {
+  left: calc(var(--t) * -1);
+  top: 0;
+  width: var(--t);
+  height: 100%;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.1) 46%, rgba(0, 0, 0, 0.22)),
+    var(--c);
+  writing-mode: vertical-rl;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 0;
+  color: rgba(255, 255, 255, 0.94);
+  font-family: var(--font-display);
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.lm-spine-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 74%;
+}
+
+.lm-spine-month {
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+/* Page edges */
+.lm-fore,
+.lm-head,
+.lm-tail {
+  background-color: #f4f0e7;
+}
+
+.lm-fore {
+  left: 100%;
+  top: 1%;
+  width: var(--t);
+  height: 98%;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  background-image: repeating-linear-gradient(90deg, #f6f2ea 0 1px, #e2dccf 1px 2px);
+}
+
+.lm-head {
+  left: 0;
+  top: calc(var(--t) * -1);
+  width: 99%;
+  height: var(--t);
+  transform-origin: center bottom;
+  transform: rotateX(90deg);
+  background-image: repeating-linear-gradient(180deg, #f6f2ea 0 1px, #e2dccf 1px 2px);
+}
+
+.lm-tail {
+  left: 0;
+  top: 100%;
+  width: 99%;
+  height: var(--t);
+  transform-origin: center top;
+  transform: rotateX(-90deg);
+  background-image: repeating-linear-gradient(180deg, #f6f2ea 0 1px, #ddd6c8 1px 2px);
+}
+
+.lm-pile-hint {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Hovered book preview card */
+.lm-preview {
+  align-self: center;
+  margin: 0;
+  transform: rotate(2.5deg);
+  transition: transform 0.6s var(--ease-out-expo);
+}
+
+.lm-preview:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+.lm-preview-cover {
+  position: relative;
+  aspect-ratio: 1545 / 1999;
+  border-radius: 3px 9px 9px 3px;
+  overflow: hidden;
+  background: var(--bg-secondary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 28px 50px -16px rgba(0, 0, 0, 0.35);
+}
+
+.lm-preview-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.14) 2.5%, transparent 6%);
+  pointer-events: none;
+}
+
+.lm-preview-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.25s ease;
+}
+
+.lm-preview.is-swapping .lm-preview-cover img {
+  opacity: 0.25;
+}
+
+.lm-preview figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.lm-preview-month {
+  font-family: var(--font-body);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.lm-preview-title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.lm-preview-meta {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   EMAIL CAMPAIGNS — hanging poster gallery
+   -------------------------------------------------------------------------- */
+#posters-view {
+  background: var(--pw-wall);
+}
+
+.pw-head {
+  position: absolute;
+  top: 96px;
+  left: 44px;
+  right: 44px;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 28px;
+  pointer-events: none;
+}
+
+.pw-head > * {
+  pointer-events: auto;
+}
+
+.pw-head .collection-title {
+  font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+  margin-bottom: 8px;
+}
+
+.pw-months {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 56%;
+}
+
+.pw-month-btn {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.pw-month-btn:hover,
+.pw-month-btn.active {
+  color: var(--text-primary);
+  background: var(--bg-surface-hover);
+  border-color: var(--border-hover);
+}
+
+[data-theme="dark"] .pw-month-btn {
+  background: rgba(14, 14, 20, 0.7);
+}
+
+[data-theme="dark"] .pw-month-btn:hover,
+[data-theme="dark"] .pw-month-btn.active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.pw-viewport {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 228px;
+  bottom: 104px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pw-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.pw-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 90px;
+  padding: 0 44px;
+  will-change: transform;
+}
+
+.pw-room {
+  display: flex;
+  align-items: flex-start;
+  gap: 46px;
+  height: 100%;
+}
+
+/* Museum-style label at the start of each month */
+.pw-placard {
+  flex: 0 0 168px;
+  align-self: center;
+  margin-top: 12px;
+  padding: 18px 18px 16px;
+  background: var(--pw-placard-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 12px 24px -12px rgba(0, 0, 0, 0.2);
+}
+
+.pw-placard-eyebrow {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.pw-placard h3 {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.pw-placard p {
+  margin-top: 8px;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+/* One poster: pin + wire + swinging frame */
+.pw-poster {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--ph, 420px) * 0.773);
+  padding: 34px 0 0;
+  border: none;
+  background: none;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-26px);
+  transition: opacity 0.7s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
+  transition-delay: calc(var(--k, 0) * 45ms);
+}
+
+.pw-track.is-in .pw-poster {
+  opacity: 1;
+  transform: none;
+}
+
+.pw-pin {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #9a9aa3, #3a3a42);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+  z-index: 2;
+}
+
+/* Swing pivot sits on the pin centre (25px above the frame top) */
+.pw-swing {
+  display: block;
+  transform-origin: 50% -25px;
+  will-change: transform;
+}
+
+.pw-wire {
+  position: absolute;
+  left: 50%;
+  top: -25px;
+  width: 1px;
+  height: 25px;
+  background: linear-gradient(var(--text-muted), rgba(0, 0, 0, 0.25));
+  opacity: 0.6;
+}
+
+.pw-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--ph, 420px);
+  background: #ffffff;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: var(--pw-frame-shadow);
+  transition: box-shadow 0.4s var(--ease-out-expo);
+}
+
+/* The whole long email sits inside the frame; hovering slides it up so you can skim it. */
+.pw-frame .pw-long {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+
+/* "More below" fade at the bottom of each poster */
+.pw-more {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0));
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.pw-more::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  width: 9px;
+  height: 9px;
+  margin-left: -5px;
+  border-right: 2px solid rgba(0, 0, 0, 0.45);
+  border-bottom: 2px solid rgba(0, 0, 0, 0.45);
+  transform: rotate(45deg);
+  animation: pwNudge 1.6s ease-in-out infinite;
+}
+
+.pw-poster:hover .pw-more {
+  opacity: 0;
+}
+
+@keyframes pwNudge {
+  0%, 100% { transform: translateY(0) rotate(45deg); }
+  50% { transform: translateY(4px) rotate(45deg); }
+}
+
+/* Subtle paper sheen that follows the cursor */
+.pw-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle 220px at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.28), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.pw-poster:hover .pw-frame::after,
+.pw-poster:focus-visible .pw-frame::after {
+  opacity: 1;
+}
+
+.pw-poster:hover .pw-frame {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 40px 60px -18px rgba(40, 30, 10, 0.42);
+}
+
+.pw-poster.is-away .pw-frame {
+  visibility: hidden;
+}
+
+.pw-tag {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 12px;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.pw-tag b {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pw-tag span {
+  color: var(--text-muted);
+  font-size: 0.66rem;
+}
+
+/* Gallery spotlight over each poster */
+.pw-light {
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  top: -60px;
+  height: 85%;
+  background: radial-gradient(ellipse 50% 60% at 50% 0%, var(--pw-spot), transparent 72%);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity 0.45s ease;
+}
+
+.pw-poster:hover .pw-light {
+  opacity: 1;
+}
+
+.pw-progress {
+  position: absolute;
+  left: 44px;
+  right: 44px;
+  bottom: 82px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.pw-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--text-primary);
+  border-radius: inherit;
+}
+
+/* --------------------------------------------------------------------------
+   READER STAGE — book opening / poster zoom (hands off to paper inspector)
+   -------------------------------------------------------------------------- */
+.reader-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: none;
+  perspective: 2400px;
+  pointer-events: none;
+}
+
+.reader-stage.is-active {
+  display: block;
+  pointer-events: auto;
+}
+
+.reader-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--reader-dim);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  opacity: 0;
+}
+
+.reader-hero {
+  position: absolute;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.rh-book {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.rh-page,
+.rh-cover-front,
+.rh-cover-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 7px 7px 2px;
+  overflow: hidden;
+}
+
+.rh-page {
+  background: #fbf9f4;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2), 0 40px 90px -20px rgba(0, 0, 0, 0.6);
+}
+
+.rh-page img,
+.rh-cover-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rh-page-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.12) 40%, transparent 75%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rh-edges {
+  position: absolute;
+  top: 0.7%;
+  bottom: 0.7%;
+  right: -7px;
+  width: 7px;
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(90deg, #f6f2ea 0 1px, #ddd6c8 1px 2px);
+  transform: translateZ(-1px);
+}
+
+.rh-cover {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+}
+
+.rh-cover-front,
+.rh-cover-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rh-cover-front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.34), rgba(255, 255, 255, 0.14) 2.2%, transparent 5.5%);
+  pointer-events: none;
+}
+
+/* Inside of the cover: coloured endpaper */
+.rh-cover-back {
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.12), transparent 60%),
+    var(--c, #7a8a9a);
+}
+
+.rh-cover-back span {
+  position: absolute;
+  inset: 5%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 2px;
+}
+
+/* Poster / email zoom uses a flat sheet: no cover, no page edges */
+.reader-stage.is-flat .rh-cover,
+.reader-stage.is-flat .rh-edges {
+  display: none;
+}
+
+.reader-stage.is-flat .rh-page {
+  border-radius: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   READER HUD
+   -------------------------------------------------------------------------- */
+.reader-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 230;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s var(--ease-out-expo), visibility 0s linear 0.35s;
+}
+
+.reader-hud.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s var(--ease-out-expo), visibility 0s;
+}
+
+.reader-hud-top {
+  position: absolute;
+  top: 22px;
+  left: 28px;
+  right: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.reader-hud-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #ffffff;
+  max-width: 30vw;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.reader-hud-meta {
+  font-family: var(--font-body);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.reader-hud-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.reader-hud-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(20, 20, 26, 0.72);
+  color: #ffffff;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: background var(--transition-fast), transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.reader-hud-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.reader-hud-btn:active {
+  transform: scale(0.95);
+}
+
+.reader-hud-close {
+  padding: 9px 16px;
+}
+
+.reader-hud-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 20, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+
+.reader-hud-arrow {
+  width: 34px;
+  height: 34px;
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.reader-hud-count {
+  min-width: 108px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  font-variant-numeric: tabular-nums;
+}
+
+.reader-hud-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.reader-hud-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: rgba(255, 255, 255, 0.85);
+  transition: width 0.45s var(--ease-out-expo);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 1180px) {
+  .lm-layout {
+    grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
+  }
+
+  .lm-preview {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .lm-layout {
+    inset: 84px 18px 90px;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .lm-list {
+    display: none;
+  }
+
+  .collection-sub {
+    font-size: 0.78rem;
+  }
+
+  .pw-head {
+    top: 84px;
+    left: 18px;
+    right: 18px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .pw-months {
+    max-width: 100%;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    width: 100%;
+  }
+
+  .pw-months::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pw-head .collection-sub {
+    display: none;
+  }
+
+  .pw-viewport {
+    top: 236px;
+    bottom: 96px;
+  }
+
+  .pw-track {
+    padding: 0 18px;
+    gap: 56px;
+  }
+
+  .pw-room {
+    gap: 28px;
+  }
+
+  .pw-placard {
+    flex-basis: 132px;
+    padding: 14px;
+  }
+
+  .pw-progress {
+    left: 18px;
+    right: 18px;
+  }
+
+  .reader-hud-title {
+    max-width: 60vw;
+  }
+}
+
+@media (max-width: 768px) {
+  .collection-dock {
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    transform: none;
+    justify-content: space-between;
+  }
+
+  .dock-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 9px 8px;
+    font-size: 0.7rem;
+    gap: 5px;
+  }
+
+  .dock-btn svg {
+    display: none;
+  }
+
+  #spiral-view .spiral-bottom-hud {
+    bottom: 78px;
+  }
+
+  .reader-hud-top {
+    top: 14px;
+    left: 14px;
+    right: 14px;
+  }
+
+  .reader-hud-name {
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-book,
+  .lm-stack,
+  .pw-poster,
+  .lm-preview {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   EMAIL READER — one long, connected email on a scrollable paper sheet
+   -------------------------------------------------------------------------- */
+.email-reader {
+  position: fixed;
+  inset: 0;
+  z-index: 205;
+  display: none;
+}
+
+.email-reader.is-active {
+  display: block;
+}
+
+.er-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--reader-dim);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+}
+
+.er-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: var(--er-top, 86px) 0 120px;
+  scrollbar-width: none;
+  outline: none;
+  cursor: default;
+}
+
+.er-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.er-sheet {
+  position: relative;
+  display: block;
+  width: var(--er-w, 720px);
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), 0 50px 100px -30px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  will-change: transform;
+}
+
+.er-sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Soft paper sheen that follows the cursor */
+.er-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle 340px at var(--mx, 50%) var(--my, 300px), rgba(255, 255, 255, 0.22), transparent 70%);
+  mix-blend-mode: soft-light;
+}
+
+/* HUD while reading a long email: arrows scroll instead of turning pages */
+.reader-hud.is-scroll .reader-hud-count {
+  min-width: 150px;
+}
+
+.reader-hud.is-scroll [data-hud-prev] svg {
+  transform: rotate(90deg);
+}
+
+.reader-hud.is-scroll [data-hud-next] svg {
+  transform: rotate(90deg);
+}
+
+/* --------------------------------------------------------------------------
+   Notice shown when index.html is opened straight from disk (file://)
+   -------------------------------------------------------------------------- */
+.file-notice {
+  position: absolute;
+  top: 140px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 13;
+  width: min(560px, calc(100% - 32px));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  padding: 14px 16px 14px 18px;
+  border-radius: 14px;
+  background: #fff8e6;
+  border: 1px solid #f1d58a;
+  color: #4a3b10;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.file-notice strong {
+  font-weight: 700;
+  grid-column: 1;
+}
+
+.file-notice span {
+  grid-column: 1;
+}
+
+.file-notice code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.74rem;
+  background: rgba(0, 0, 0, 0.06);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.file-notice button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.06);
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .file-notice {
+    top: 120px;
+  }
+}
